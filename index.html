@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickHealth | Free BMI &amp; Daily Calorie Calculator (Metric &amp; Imperial)</title>
+  <meta name="description" content="Calculate your Body Mass Index (BMI) and daily calorie needs (TDEE) for weight loss, maintenance, or muscle gain in kg/cm or lbs/ft." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f8fafc; color: #0f172a; line-height: 1.6; }
+    header { background: #0f172a; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 20px; font-weight: 800; color: #38bdf8; } .logo span { color: #fff; }
+    nav a { color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 600; margin-left: 16px; }
+    .wrap { max-width: 880px; margin: 32px auto; padding: 0 20px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 26px 22px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(15,23,42,0.04); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px; }
+    input, select { width: 100%; padding: 12px 14px; font-size: 16px; font-weight: 700; border: 2px solid #cbd5e1; border-radius: 10px; background: #fff; }
+    .imp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .result-box { background: #f0fdf4; border: 2px solid #86efac; border-radius: 14px; padding: 22px; text-align: center; }
+    .bmi-score { font-size: 38px; font-weight: 900; color: #166534; margin: 4px 0; }
+    .badge { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: #dcfce7; color: #15803d; margin-bottom: 14px; }
+    .sub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; padding-top: 16px; border-top: 1px solid #bbf7d0; }
+    @media (max-width: 650px) { .sub-grid { grid-template-columns: 1fr; } }
+    .sub-item span { display: block; font-size: 11px; color: #475569; text-transform: uppercase; font-weight: 700; }
+    .sub-item strong { font-size: 17px; color: #0f172a; }
+    h2 { font-size: 20px; font-weight: 800; margin-bottom: 12px; }
+    p, li { font-size: 14px; color: #334155; margin-bottom: 10px; }
+    ul { padding-left: 20px; }
+    footer { text-align: center; padding: 24px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; }
+  </style>
+  <script>
+    (function() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2' + '.googlesyndication' + '.com/pagead/js/adsbygoogle.js?client=ca-pub-6728724493431811';
+      document.head.appendChild(s);
+    })();
+  </script>
+</head>
+<body>
+  <header>
+    <div class="logo">Quick<span>Health</span></div>
+    <nav><a href="#guide">BMI Chart</a><a href="#privacy">Disclaimer</a></nav>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label>Measurement System</label>
+          <select id="sys" onchange="toggleSys()">
+            <option value="metric" selected>Metric (kg / cm)</option>
+            <option value="imperial">US Imperial (lbs / ft &amp; in)</option>
+          </select>
+        </div>
+        <div>
+          <label>Biological Sex (For Calorie Formula)</label>
+          <select id="sex" onchange="calcHealth()">
+            <option value="male" selected>Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+        <div>
+          <label>Age (Years)</label>
+          <input type="number" id="age" value="30" min="15" max="100" oninput="calcHealth()" />
+        </div>
+        <div>
+          <label>Activity Level</label>
+          <select id="act" onchange="calcHealth()">
+            <option value="1.2">Sedentary (Desk job, little exercise)</option>
+            <option value="1.375" selected>Lightly Active (1–3 days/week)</option>
+            <option value="1.55">Moderately Active (3–5 days/week)</option>
+            <option value="1.725">Very Active (6–7 days/week)</option>
+          </select>
+        </div>
+        <div id="metricBox">
+          <label>Height (cm) &amp; Weight (kg)</label>
+          <div class="imp-row">
+            <input type="number" id="cm" value="170" min="50" oninput="calcHealth()" placeholder="cm" />
+            <input type="number" id="kg" value="70" min="20" oninput="calcHealth()" placeholder="kg" />
+          </div>
+        </div>
+        <div id="impBox" style="display:none;">
+          <label>Height (ft / in) &amp; Weight (lbs)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;">
+            <input type="number" id="ft" value="5" min="2" max="8" oninput="calcHealth()" placeholder="ft" />
+            <input type="number" id="inch" value="7" min="0" max="11" oninput="calcHealth()" placeholder="in" />
+            <input type="number" id="lbs" value="154" min="40" oninput="calcHealth()" placeholder="lbs" />
+          </div>
+        </div>
+      </div>
+      <div class="result-box">
+        <div style="font-size:12px;font-weight:700;color:#15803d;text-transform:uppercase;">Your Body Mass Index (BMI)</div>
+        <div class="bmi-score" id="bmiOut">0.0</div>
+        <div class="badge" id="catOut">Normal Weight</div>
+        <div class="sub-grid">
+          <div class="sub-item"><span>Weight Loss (-0.5 kg/wk)</span><strong id="lossOut">0 kcal</strong></div>
+          <div class="sub-item"><span>Maintain Weight (TDEE)</span><strong id="maintOut">0 kcal</strong></div>
+          <div class="sub-item"><span>Lean Bulk (+0.25 kg/wk)</span><strong id="gainOut">0 kcal</strong></div>
+        </div>
+      </div>
+    </div>
+    <div id="guide" class="card">
+      <h2>Standard BMI Categories &amp; Calorie Guide</h2>
+      <ul>
+        <li><strong>Underweight:</strong> BMI below 18.5</li>
+        <li><strong>Normal / Healthy Weight:</strong> BMI 18.5 – 24.9 (Asia-Pacific guideline: 18.5 – 22.9)</li>
+        <li><strong>Overweight:</strong> BMI 25.0 – 29.9</li>
+        <li><strong>Obesity:</strong> BMI 30.0 or higher</li>
+        <li><strong>How Calories Are Calculated:</strong> Uses the Mifflin-St Jeor equation multiplied by your daily activity factor to estimate your Total Daily Energy Expenditure (TDEE).</li>
+      </ul>
+    </div>
+    <div id="privacy" class="card">
+      <h2>Medical Disclaimer &amp; Privacy</h2>
+      <p><strong>Medical Disclaimer:</strong> QuickHealth is for general informational and fitness planning purposes only and does not replace professional medical advice. BMI does not directly measure body fat percentage or muscle mass.</p>
+      <p><strong>Privacy Notice:</strong> All calculations run locally in your browser without saving personal health inputs. Advertising partners such as Google AdSense may use cookies.</p>
+    </div>
+  </div>
+  <footer>QuickHealth • Free BMI &amp; Daily Calorie (TDEE) Calculator</footer>
+  <script>
+    function toggleSys() {
+      var s = document.getElementById('sys').value;
+      document.getElementById('metricBox').style.display = s === 'metric' ? 'block' : 'none';
+      document.getElementById('impBox').style.display = s === 'imperial' ? 'block' : 'none';
+      calcHealth();
+    }
+    function calcHealth() {
+      var s = document.getElementById('sys').value;
+      var sex = document.getElementById('sex').value;
+      var age = parseFloat(document.getElementById('age').value) || 30;
+      var act = parseFloat(document.getElementById('act').value) || 1.375;
+      var weightKg = 70, heightCm = 170;
+      if (s === 'metric') {
+        heightCm = parseFloat(document.getElementById('cm').value) || 170;
+        weightKg = parseFloat(document.getElementById('kg').value) || 70;
+      } else {
+        var ft = parseFloat(document.getElementById('ft').value) || 0;
+        var inch = parseFloat(document.getElementById('inch').value) || 0;
+        var lbs = parseFloat(document.getElementById('lbs').value) || 154;
+        heightCm = ((ft * 12) + inch) * 2.54;
+        weightKg = lbs * 0.45359237;
+      }
+      var heightM = heightCm / 100;
+      var bmi = heightM > 0 ? weightKg / (heightM * heightM) : 0;
+      var cat = 'Normal Weight';
+      if (bmi < 18.5) cat = 'Underweight';
+      else if (bmi < 25) cat = 'Normal Weight';
+      else if (bmi < 30) cat = 'Overweight';
+      else cat = 'Obesity';
+      var bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age) + (sex === 'male' ? 5 : -161);
+      var tdee = Math.round(bmr * act);
+      var loss = Math.max(1200, tdee - 500);
+      var gain = tdee + 250;
+      document.getElementById('bmiOut').innerText = bmi.toFixed(1);
+      document.getElementById('catOut').innerText = cat;
+      document.getElementById('lossOut').innerText = loss.toLocaleString('en-US') + ' kcal';
+      document.getElementById('maintOut').innerText = tdee.toLocaleString('en-US') + ' kcal';
+      document.getElementById('gainOut').innerText = gain.toLocaleString('en-US') + ' kcal';
+    }
+    calcHealth();
+  </script>
+</body>
+</html>
